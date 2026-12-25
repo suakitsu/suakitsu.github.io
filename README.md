@@ -1,6 +1,6 @@
 # suakitsu.github.io
 
-suakitsu 的个人博客。地址：https://suakitsu.github.io/
+suakitsu 的个人博客。地址：https://suakitsu.cn/ （GitHub Pages：https://suakitsu.github.io/）
 
 采用静态 HTML/CSS/JavaScript，GitHub Pages 从 `main` 根目录发布。
 

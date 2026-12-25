@@ -5,6 +5,11 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const POSTS_DIR = path.join(ROOT, 'posts');
+const CNAME_PATH = path.join(ROOT, 'CNAME');
+const SITE_HOST = fs.existsSync(CNAME_PATH)
+  ? fs.readFileSync(CNAME_PATH, 'utf8').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '')
+  : 'suakitsu.github.io';
+const SITE_ORIGIN = `https://${SITE_HOST || 'suakitsu.github.io'}`;
 
 function escapeHtml(str) {
   return String(str)
@@ -47,7 +52,7 @@ function renderInline(text) {
   processed = escapeHtml(processed);
 
   processed = processed.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
-    const isExternal = /^https?:\/\//i.test(url) && !url.includes('suakitsu.github.io');
+    const isExternal = /^https?:\/\//i.test(url) && !url.includes(SITE_HOST) && !url.includes('suakitsu.github.io');
     const attrs = isExternal ? ' target="_blank" rel="noopener"' : '';
     return `<a href="${url}"${attrs}>${label}</a>`;
   });
@@ -238,7 +243,7 @@ function renderShell({ title, description, canonicalPath, activeNav, mainHtml, s
 } catch {} })();`;
 
   return `<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f0f8ff"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="https://suakitsu.github.io${canonicalPath}"><link rel="icon" href="/favicon.png" type="image/png"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="https://suakitsu.github.io${canonicalPath}"><meta property="og:type" content="website"><meta property="og:image" content="https://suakitsu.github.io/avatar.png"><script>${headScript}</script><link rel="stylesheet" href="/style.css"><script src="/main.js" defer></script></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f0f8ff"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${SITE_ORIGIN}${canonicalPath}"><link rel="icon" href="/favicon.png" type="image/png"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${SITE_ORIGIN}${canonicalPath}"><meta property="og:type" content="website"><meta property="og:image" content="${SITE_ORIGIN}/avatar.png"><script>${headScript}</script><link rel="stylesheet" href="/style.css"><script src="/main.js" defer></script></head>
 <body><div id="pageStart" aria-hidden="true" style="height:1px;position:absolute;top:0"></div><div class="skip-links"><a href="#main">跳到主要内容</a></div><nav class="navbar" id="site-nav" aria-label="主导航">
   <div class="container">
     <a href="/" class="logo">
@@ -432,7 +437,7 @@ function build() {
 
   const heroIntroDesc =
     posts.length > 0
-      ? '这里记录我的开源项目、技术实践与日常随想。常写 Go、Python、Java 与 TypeScript，喜欢折腾 AI 工具与桌面小应用。'
+      ? '这里记录我的开源项目、技术实践与日常随想。常写 Go、Kotlin、Python、Java 与 TypeScript，喜欢折腾 AI 工具、本地优先移动应用与桌面小工具。'
       : '这里将记录我的想法、项目与日常。第一篇文章正在准备中。';
 
   const indexMainHtml = `
@@ -499,7 +504,7 @@ function build() {
         </div>
         <div class="avatar-stats">
           <a href="https://github.com/suakitsu?tab=repositories" class="stat" target="_blank" rel="noopener" title="GitHub 公开仓库数，包含博客与个人介绍仓库">
-            <span class="stat-number" id="githubProjectCount" aria-live="polite">9</span>
+            <span class="stat-number" id="githubProjectCount" aria-live="polite">11</span>
             <span class="stat-label">项目</span>
           </a>
           <a href="#postsSection" class="stat">
@@ -524,8 +529,8 @@ function build() {
           <span class="bento-card-badge">Stack</span>
         </div>
         <div class="bento-tech-groups">
-          <div class="bento-tech-row"><span class="tech-group-label">语言</span><div class="tech-pills"><span class="tech-pill tech-pill-blue">Java</span><span class="tech-pill tech-pill-blue">Python</span><span class="tech-pill tech-pill-blue">TypeScript</span><span class="tech-pill tech-pill-blue">Go</span></div></div>
-          <div class="bento-tech-row"><span class="tech-group-label">兴趣</span><div class="tech-pills"><span class="tech-pill tech-pill-teal">AI</span><span class="tech-pill tech-pill-teal">创作</span><span class="tech-pill tech-pill-teal">小工具</span></div></div>
+          <div class="bento-tech-row"><span class="tech-group-label">语言</span><div class="tech-pills"><span class="tech-pill tech-pill-blue">Java</span><span class="tech-pill tech-pill-blue">Kotlin</span><span class="tech-pill tech-pill-blue">Python</span><span class="tech-pill tech-pill-blue">TypeScript</span><span class="tech-pill tech-pill-blue">Go</span></div></div>
+          <div class="bento-tech-row"><span class="tech-group-label">兴趣</span><div class="tech-pills"><span class="tech-pill tech-pill-teal">AI</span><span class="tech-pill tech-pill-teal">Android</span><span class="tech-pill tech-pill-teal">创作</span><span class="tech-pill tech-pill-teal">小工具</span></div></div>
           <div class="bento-tech-row"><span class="tech-group-label">记录</span><div class="tech-pills"><span class="tech-pill tech-pill-purple">GitHub</span><span class="tech-pill tech-pill-purple">Markdown</span></div></div>
         </div>
       </div>
@@ -676,7 +681,7 @@ ${latestPreviewHtml}
       description: '关于 suakitsu 的个人博客、项目与联系方式。',
       canonicalPath: '/about.html',
       activeNav: 'about',
-      mainHtml: `<section class="content-page"><div class="container"><h1>关于</h1><p class="page-intro">你好，我是 suakitsu。</p><div class="about-panel"><div class="profile-card-main"><div class="avatar-wrapper"><img src="/avatar.png" width="80" height="80" alt="suakitsu"></div><div class="profile-card-info"><h2 class="avatar-name">suakitsu</h2><span class="avatar-role">个人博客 · 独立开发与创作记录</span></div></div><p>这里主要记录我日常折腾的开源项目、架构演进笔记与一些随想。常用语言是 Go、Python、Java 和 TypeScript，近期主要探索 AI 视频/图像工作台、可观测网络小工具与桌面端应用。</p><p>如果有任何问题或想法，欢迎在 GitHub 上交流，或通过底部邮箱联系我。</p><a class="about-link" href="https://github.com/suakitsu" target="_blank" rel="noopener">在 GitHub 找到我 →</a></div></div></section>`,
+      mainHtml: `<section class="content-page"><div class="container"><h1>关于</h1><p class="page-intro">你好，我是 suakitsu。</p><div class="about-panel"><div class="profile-card-main"><div class="avatar-wrapper"><img src="/avatar.png" width="80" height="80" alt="suakitsu"></div><div class="profile-card-info"><h2 class="avatar-name">suakitsu</h2><span class="avatar-role">个人博客 · 独立开发与创作记录</span></div></div><p>这里主要记录我日常折腾的开源项目、架构演进笔记与一些随想。常用语言是 Go、Kotlin、Python、Java 和 TypeScript，近期主要探索本地优先 Android/iOS 自动记账应用、AI 视频/图像工作台、可观测网络小工具与桌面端应用。</p><p>如果有任何问题或想法，欢迎在 GitHub 上交流，或通过底部邮箱联系我。</p><a class="about-link" href="https://github.com/suakitsu" target="_blank" rel="noopener">在 GitHub 找到我 →</a></div></div></section>`,
       statsText
     }),
     'utf8'
